@@ -23,6 +23,7 @@ def main():
             f.write(EXCUSE + "\n")
             f.flush()
             os.fsync(f.fileno())
+        os.chmod(tmp_path, 0o644)
         os.replace(tmp_path, os.path.join(out_dir, "entry.txt"))
     except BaseException:
         try:

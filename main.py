@@ -1,5 +1,6 @@
 import os
 import shutil
+import tempfile
 
 EXCUSE = (
     "I was halfway to the gym when my smartwatch buzzed to congratulate me "
@@ -16,8 +17,19 @@ def main():
             shutil.rmtree(path)
         else:
             os.remove(path)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(EXCUSE + "\n")
+    fd, tmp_path = tempfile.mkstemp(dir=out_dir, prefix=".entry-", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(EXCUSE + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, os.path.join(out_dir, "entry.txt"))
+    except BaseException:
+        try:
+            os.remove(tmp_path)
+        except OSError:
+            pass
+        raise
 
 
 if __name__ == "__main__":
